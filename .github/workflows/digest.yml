@@ -1,0 +1,35 @@
+name: Command Center Digest
+
+on:
+  schedule:
+    # Adjust these UTC cron schedules for your local timezone.
+    # Default examples below are 08:00, 13:00, and 19:00 UTC:
+    - cron: '0 8 * * *'   # Morning Briefing
+    - cron: '0 13 * * *'  # Midday Check-In
+    - cron: '0 19 * * *'  # Evening Wrap-Up
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Run Command Center Digest
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ALLOWED_TELEGRAM_USER_ID: ${{ secrets.ALLOWED_TELEGRAM_USER_ID }}
+          NOTION_TOKEN_PERSONAL: ${{ secrets.NOTION_TOKEN_PERSONAL }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          USER_TIMEZONE: ${{ vars.USER_TIMEZONE || 'UTC' }}
+          WATSON_DOMAINS: ${{ vars.WATSON_DOMAINS || 'Work,Personal,General' }}
+          ASSISTANT_NAME: ${{ vars.ASSISTANT_NAME || 'WATSON' }}
+        run: python digest_cron.py
